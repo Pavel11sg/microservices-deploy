@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service-cache
+  namespace: microservices-app
+  labels:
+    app: user-service-cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service-cache
+  template:
+    metadata:
+      labels:
+        app: user-service-cache
+    spec:
+      containers:
+        - name: redis
+          image: redis:7
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: user-redis-data
+              mountPath: /data
+      volumes:
+        - name: user-redis-data
+          persistentVolumeClaim:
+            claimName: user-redis-pvc

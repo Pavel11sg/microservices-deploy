@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-service-config
+  namespace: microservices-app
+data:
+  SPRING_PROFILES_ACTIVE: "docker"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://user-service-db:5432/userdb"
+  SPRING_DATA_REDIS_HOST: "user-service-cache"
+  SPRING_DATA_REDIS_PORT: "6379"
